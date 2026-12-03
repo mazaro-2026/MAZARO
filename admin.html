@@ -502,6 +502,35 @@ document.getElementById("admin-logout")
     document.getElementById("login-message").textContent =
         "تم تسجيل الخروج بنجاح";
 });
+    async function checkAdminSession() {
+
+    const { data: { session }, error } =
+        await supabaseClient.auth.getSession();
+
+    if (error || !session) {
+        return;
+    }
+
+    const { data: admin, error: adminError } =
+        await supabaseClient
+            .from("admin_users")
+            .select("user_id")
+            .eq("user_id", session.user.id)
+            .maybeSingle();
+
+    if (adminError || !admin) {
+        await supabaseClient.auth.signOut();
+        return;
+    }
+
+    document.querySelector(".admin-login").style.display = "none";
+
+    document.getElementById("admin-dashboard").style.display = "block";
+
+    await loadOrders();
+}
+
+checkAdminSession();
 </script>
 
 

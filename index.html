@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MAZARO | Classic Elegance</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 </head>
 
 <body>
@@ -17,7 +18,8 @@
     <a href="index.html">الرئيسية</a>
     
     <a href="#about">عن MAZARO</a>
-
+<a href="#faq">الأسئلة الشائعة</a>
+   <a href="#reviews">تقييمات العملاء</a>
     <a href="#contact">تواصل معنا</a>
 
     <button type="button" class="cart-toggle" onclick="toggleCart()">
@@ -44,7 +46,7 @@
         <p>Timeless Elegance</p>
         <p class="arabic-subtitle">أناقة خالدة</p>
 
-        <a href="Classic.html">
+        <a href="classic.html">
     اكتشف المجموعة
 </a>
 
@@ -78,9 +80,111 @@
         تواصل عبر WhatsApp
     </a>
    </section>
-   <footer>
-     <p>© 2026 MAZARO. All Reserved</p>
-   </footer>
+   
+<section id="faq" class="faq-section">
+
+    <h2>FREQUENTLY ASKED QUESTIONS</h2>
+    <p class="faq-subtitle">الأسئلة الشائعة</p>
+
+    <div class="faq-container">
+
+        <details class="faq-item">
+            <summary>إزاي أطلب من MAZARO؟</summary>
+            <p>
+                اختار المنتج واللون والمقاس المناسب،
+                أضفه للسلة، واكتب بياناتك لإتمام الطلب عبر WhatsApp.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary>إيه طرق الدفع المتاحة؟</summary>
+            <p>
+                متاح الدفع عند الاستلام، أو InstaPay،
+                أو المحفظة الإلكترونية.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary>مدة توصيل الطلب قد إيه؟</summary>
+            <p>
+                مدة تجهيز وتوصيل الطلب المستهدفة تصل إلى أسبوع،
+                ويتم تأكيد الموعد مع العميل.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary>هل التوصيل متاح خارج مرسى مطروح؟</summary>
+            <p>
+                تواصل معنا عبر WhatsApp للتأكد من إمكانية
+                التوصيل إلى منطقتك.
+            </p>
+        </details>
+
+        <details class="faq-item">
+            <summary>إزاي أستبدل أو أرجع المنتج؟</summary>
+            <p>
+                يمكنك مراجعة سياسة الاستبدال والاسترجاع
+                لمعرفة التفاصيل وحقوقك.
+                <a href="returns.html">اقرأ السياسة</a>
+            </p>
+        </details>
+
+    </div>
+
+</section>
+<!-- CUSTOMER REVIEWS -->
+<section id="reviews" class="reviews-section">
+
+    <h2>WHAT OUR CUSTOMERS SAY</h2>
+
+    <p class="reviews-subtitle">
+        آراء عملائنا
+    </p>
+
+    <div class="reviews-empty">
+        <h3>YOUR EXPERIENCE MATTERS</h3>
+
+        <p>
+            نسعى دائمًا لتقديم تجربة تليق بك.
+            كن من أوائل عملائنا وشاركنا رأيك.
+        </p>
+    </div>
+
+</section>
+
+
+<footer>
+    <p>تابعنا على</p>
+
+    <div class="social-links">
+
+        <a href="https://www.facebook.com/profile.php?id=61595000068030"
+           target="_blank" rel="noopener noreferrer"
+           aria-label="Facebook">
+            <i class="fa-brands fa-facebook-f"></i>
+        </a>
+
+        <a href="https://www.instagram.com/mazaro_2026?dmpr=Z3A1ZGtkcHEwYzdk"
+           target="_blank" rel="noopener noreferrer"
+           aria-label="Instagram">
+            <i class="fa-brands fa-instagram"></i>
+        </a>
+
+        <a href="https://vm.tiktok.com/ZS952SJaJbx7k-QxWFJ/"
+           target="_blank" rel="noopener noreferrer"
+           aria-label="TikTok">
+            <i class="fa-brands fa-tiktok"></i>
+        </a>
+
+    </div>
+
+    <p>© 2026 MAZARO. All Rights Reserved</p>
+
+    <a href="returns.html">
+        سياسة الاستبدال والاسترجاع
+    </a>
+</footer>
+
    
 <div id="cart-overlay" onclick="toggleCart()"></div>
 
@@ -130,6 +234,14 @@
 
         <input type="text" id="customer-address"
         placeholder="العنوان بالتفصيل">
+        <label for="payment-method">طريقة الدفع</label>
+
+<select id="payment-method">
+    <option value="">اختر طريقة الدفع</option>
+    <option value="الدفع عند الاستلام">الدفع عند الاستلام</option>
+    <option value="InstaPay">InstaPay</option>
+    <option value="محفظة إلكترونية">محفظة إلكترونية</option>
+</select>
 
         <textarea id="customer-notes"
         placeholder="ملاحظات إضافية (اختياري)"></textarea>
@@ -145,6 +257,10 @@
 </div>
 
 </section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="supabase.js"></script>
+
 <script src="cart.js"></script>
 </body>
 </html>

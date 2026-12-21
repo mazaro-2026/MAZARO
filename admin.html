@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -88,16 +87,17 @@ async function loadOrders() {
     const { data: orders, error } = await supabaseClient
         .from("orders")
         .select(`
-            order_number,
-            customer_name,
-            customer_phone,
-            customer_address,
-            payment_method,
-            order_details,
-            total_amount,
-            status,
-            created_at
-        `)
+    order_number,
+    customer_name,
+    customer_phone,
+    customer_address,
+    payment_method,
+    order_details,
+    total_amount,
+    status,
+    payment_status,
+    created_at
+`)
         .order("created_at", { ascending: false });
 
     if (error) {
@@ -147,17 +147,16 @@ if (filteredOrders.length === 0) {
             "border:1px solid #C9A24B; padding:15px; margin:15px 0; border-radius:8px;";
 
         const details = [
-            "رقم الطلب: " + order.order_number,
-            "العميل: " + order.customer_name,
-            "الهاتف: " + order.customer_phone,
-            "العنوان: " + order.customer_address,
-            "طريقة الدفع: " + order.payment_method,
-            
-            "الإجمالي: " + order.total_amount + " EGP",
-            "الحالة: " + order.status
-        ];
+    "رقم الطلب: " + order.order_number,
+    "العميل: " + order.customer_name,
+    "الهاتف: " + order.customer_phone,
+    "العنوان: " + order.customer_address,
+    "طريقة الدفع: " + order.payment_method,
+    "حالة الدفع: " + (order.payment_status || "لم يتم الدفع"),
+    "الإجمالي: " + order.total_amount + " EGP",
+    "الحالة: " + order.status
+];
 
-        
 details.forEach(detail => {
     const line = document.createElement("p");
     line.textContent = detail;
@@ -216,26 +215,110 @@ statusSelect.style.cssText =
 
 card.appendChild(statusSelect);
 
+// اختيار حالة الدفع
+const paymentSelect = document.createElement("select");
+
+const paymentStatuses = [
+    { value: "pending", label: "لم يتم الدفع" },
+    { value: "تم الدفع", label: "تم الدفع" }
+];
+
+paymentStatuses.forEach(payment => {
+    const option = document.createElement("option");
+    option.value = payment.value;
+    option.textContent = payment.label;
+    paymentSelect.appendChild(option);
+});
+
+paymentSelect.value =
+    order.payment_status === "تم الدفع"
+        ? "تم الدفع"
+        : "pending";
+
+paymentSelect.style.cssText =
+    "width:100%; padding:12px; margin:10px 0; background:#0A0A0A; color:#C9A24B; border:1px solid #C9A24B; border-radius:6px;";
+
+card.appendChild(paymentSelect);
+
+// زر تأكيد الدفع
+const confirmPaymentButton = document.createElement("button");
+
+confirmPaymentButton.textContent =
+    order.payment_status === "تم الدفع"
+        ? "تم تأكيد الدفع ✓"
+        : "تأكيد الدفع";
+
+confirmPaymentButton.disabled =
+    order.payment_status === "تم الدفع";
+
+confirmPaymentButton.style.cssText =
+    "width:100%; padding:12px; margin:5px 0; background:#C9A24B; color:#0A0A0A; border:0; border-radius:6px; cursor:pointer;";
+
+confirmPaymentButton.addEventListener("click", async () => {
+
+    if (paymentSelect.value !== "تم الدفع") {
+        alert("اختر حالة تم الدفع أولاً");
+        return;
+    }
+
+    if (!confirm("هل أنت متأكد من استلام المبلغ وتأكيد الدفع؟")) {
+        return;
+    }
+
+    confirmPaymentButton.disabled = true;
+    confirmPaymentButton.textContent = "جاري تأكيد الدفع...";
+
+    const { data, error } = await supabaseClient
+        .from("orders")
+        .update({
+            payment_status: "تم الدفع"
+        })
+        .eq("order_number", order.order_number)
+        .neq("payment_status", "تم الدفع")
+        .select("order_number");
+
+    if (error || !data || data.length === 0) {
+        alert("تعذر تأكيد الدفع. تحقق من حالة الطلب.");
+
+        confirmPaymentButton.disabled = false;
+        confirmPaymentButton.textContent = "تأكيد الدفع";
+        return;
+    }
+
+    alert("تم تأكيد الدفع بنجاح");
+
+    await loadOrders();
+});
+
+card.appendChild(confirmPaymentButton);
+
+// زر حفظ حالة الطلب فقط
 const updateButton = document.createElement("button");
+
 updateButton.textContent = "حفظ حالة الطلب";
 
 updateButton.addEventListener("click", async () => {
+
     updateButton.disabled = true;
     updateButton.textContent = "جاري الحفظ...";
 
     const { error } = await supabaseClient
         .from("orders")
-        .update({ status: statusSelect.value })
+        .update({
+            status: statusSelect.value
+        })
         .eq("order_number", order.order_number);
 
     if (error) {
         alert("فشل تحديث حالة الطلب");
+
         updateButton.disabled = false;
         updateButton.textContent = "حفظ حالة الطلب";
         return;
     }
 
     alert("تم تحديث حالة الطلب بنجاح");
+
     await loadOrders();
 });
 
@@ -502,7 +585,7 @@ document.getElementById("admin-logout")
     document.getElementById("login-message").textContent =
         "تم تسجيل الخروج بنجاح";
 });
-    async function checkAdminSession() {
+async function checkAdminSession() {
 
     const { data: { session }, error } =
         await supabaseClient.auth.getSession();
@@ -532,7 +615,5 @@ document.getElementById("admin-logout")
 
 checkAdminSession();
 </script>
-
-
 </body>
 </html>

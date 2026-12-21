@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MAZARO | حسابي</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="member-account">
+
+        <header class="account-header">
+            <h1>MAZARO</h1>
+            <p>MAZARO MEMBERS CLUB</p>
+            <h2>حسابي</h2>
+            <span>مرحبًا بك في عالم MAZARO</span>
+        </header>
+
+        <section class="account-details">
+            <h3>بيانات العضوية</h3>
+            <div id="account-info">
+                <p>جاري تحميل بيانات حسابك...</p>
+            </div>
+        </section>
+
+        <section class="points-card">
+            <p>رصيد نقاطك الحالي</p>
+            <div>
+                <strong id="points">0</strong>
+                <span>نقطة</span>
+            </div>
+            <small>استبدل نقاطك بمكافآت وخصومات حصرية</small>
+        </section>
+
+        <div class="account-actions">
+            <button type="button" id="logout-button">
+                تسجيل الخروج
+            </button>
+
+            <a href="index.html">العودة إلى MAZARO</a>
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+
+    <script>
+        const db = window.mazaroDB;
+
+        async function loadAccount() {
+
+            const info = document.getElementById("account-info");
+
+            const { data: { user }, error: userError } =
+                await db.auth.getUser();
+
+            if (userError || !user) {
+                window.location.href = "login.html";
+                return;
+            }
+
+            const { data: profile, error: profileError } =
+                await db
+                    .from("customer_profiles")
+                    .select("member_number, full_name, phone, points")
+                    .eq("id", user.id)
+                    .maybeSingle();
+
+            if (profileError || !profile) {
+                info.textContent =
+                    "تعذر تحميل بيانات الحساب. حاول مرة أخرى.";
+                return;
+            }
+
+            info.replaceChildren();
+
+            const details = [
+                ["رقم العضوية", profile.member_number || "غير متاح"],
+                ["الاسم", profile.full_name || "غير مسجل"],
+                ["البريد الإلكتروني", user.email || "غير متاح"],
+                ["رقم الهاتف", profile.phone || "غير مسجل"]
+            ];
+
+            details.forEach(function(item) {
+
+                const paragraph = document.createElement("p");
+                paragraph.textContent = item[0] + ": " + item[1];
+
+                if (item[0] === "رقم العضوية") {
+                    paragraph.className = "member-number";
+                }
+
+                info.appendChild(paragraph);
+            });
+
+            document.getElementById("points").textContent =
+                profile.points ?? 0;
+        }
+
+        document.getElementById("logout-button")
+        .addEventListener("click", async function() {
+
+            const { error } = await db.auth.signOut();
+
+            if (error) {
+                alert("تعذر تسجيل الخروج. حاول مرة أخرى.");
+                return;
+            }
+
+            window.location.href = "login.html";
+        });
+
+        loadAccount();
+    </script>
+
+</body>
+</html>

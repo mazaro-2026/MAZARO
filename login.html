@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MAZARO | تسجيل الدخول</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <section class="admin-login">
+
+        <h1>MAZARO</h1>
+        <p>MAZARO MEMBERS CLUB</p>
+        <h2>تسجيل الدخول</h2>
+
+        <form id="login-form">
+
+            <input
+                type="email"
+                id="email"
+                placeholder="البريد الإلكتروني"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="كلمة المرور"
+                required
+            >
+
+            <button type="submit" id="login-button">
+                دخول
+            </button>
+
+            <p id="login-message"></p>
+
+        </form>
+
+        <p>
+            نسيت كلمة المرور؟
+            <a href="reset-password.html">استعادة كلمة المرور</a>
+        </p>
+
+        <p>
+            ليس لديك حساب؟
+            <a href="register.html">إنشاء حساب جديد</a>
+        </p>
+
+        <a href="index.html">العودة إلى MAZARO</a>
+
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+
+    <script>
+        const db = window.mazaroDB;
+
+        const form = document.getElementById("login-form");
+        const message = document.getElementById("login-message");
+        const button = document.getElementById("login-button");
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const email =
+                document.getElementById("email").value.trim();
+
+            const password =
+                document.getElementById("password").value;
+
+            button.disabled = true;
+            message.textContent = "جاري تسجيل الدخول...";
+
+            const { data, error } = await db.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+            button.disabled = false;
+
+            if (error) {
+                message.textContent =
+                    "تعذر تسجيل الدخول. تأكد من البريد وكلمة المرور وتفعيل البريد الإلكتروني.";
+                return;
+            }
+
+            message.textContent = "تم تسجيل الدخول بنجاح";
+
+            window.location.href = "account.html";
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MAZARO | إنشاء حساب</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <section class="admin-login">
+        <h1>MAZARO</h1>
+        <p>MAZARO MEMBERS CLUB</p>
+        <h2>إنشاء حساب جديد</h2>
+
+        <form id="register-form">
+
+            <input
+                type="text"
+                id="full-name"
+                placeholder="الاسم بالكامل"
+                required
+            >
+
+            <input
+                type="email"
+                id="email"
+                placeholder="البريد الإلكتروني"
+                required
+            >
+
+            <input
+                type="tel"
+                id="phone"
+                placeholder="رقم الهاتف"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="كلمة المرور (8 أحرف على الأقل)"
+                minlength="8"
+                required
+            >
+
+            <button type="submit" id="register-button">
+                إنشاء الحساب
+            </button>
+
+            <p id="register-message"></p>
+
+        </form>
+
+        <p>
+            لديك حساب بالفعل؟
+            <a href="login.html">تسجيل الدخول</a>
+        </p>
+
+        <a href="index.html">العودة إلى MAZARO</a>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+
+    <script>
+        const db = window.mazaroDB;
+
+        const form = document.getElementById("register-form");
+        const message = document.getElementById("register-message");
+        const button = document.getElementById("register-button");
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const fullName =
+                document.getElementById("full-name").value.trim();
+
+            const email =
+                document.getElementById("email").value.trim();
+
+            const phone =
+                document.getElementById("phone").value.trim();
+
+            const password =
+                document.getElementById("password").value;
+
+            if (!db) {
+                message.textContent = "تعذر الاتصال بالخادم";
+                return;
+            }
+
+            button.disabled = true;
+            message.textContent = "جاري إنشاء الحساب...";
+
+            const { data, error } = await db.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    data: {
+                        full_name: fullName,
+                        phone: phone
+                    }
+                }
+            });
+
+            button.disabled = false;
+
+            if (error) {
+                message.textContent =
+                    "تعذر إنشاء الحساب: " + error.message;
+                return;
+            }
+
+            if (data.session) {
+                message.textContent =
+                    "تم إنشاء الحساب بنجاح!";
+            } else {
+                message.textContent =
+                    "تم إنشاء الحساب. راجع بريدك الإلكتروني واضغط على رابط التأكيد لتفعيل عضويتك.";
+            }
+
+            form.reset();
+        });
+    </script>
+
+</body>
+</html>
